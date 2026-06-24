@@ -1,0 +1,35 @@
+{
+  "name": "website-automation-agent",
+  "version": "1.0.0",
+  "description": "An intelligent TypeScript + Playwright website automation agent with modular planning, tools, and resilient element detection.",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "install:browsers": "playwright install",
+    "dev": "tsx src/index.ts --headed",
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/src/index.js",
+    "dry-run": "tsx src/index.ts --headless --dry-run",
+    "submit": "tsx src/index.ts --headed --submit",
+    "debug": "tsx src/index.ts --headed --submit --slow-mo=300",
+    "test": "playwright test"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "automation-agent",
+    "browser-automation",
+    "shadcn"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "playwright": "^1.45.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/node": "^20.14.12",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.4"
+  }
+}
