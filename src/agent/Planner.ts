@@ -64,7 +64,7 @@ export class Planner {
         id: "wait-for-form-fields",
         tool: "wait_for_form_fields",
         description:
-          "Wait for the target form selectors to become visible before detection begins.",
+          "Try exact form selectors first, then fall back to broader page readiness before detection begins.",
         payload: {
           selectors: task.formReadySelectors,
         },

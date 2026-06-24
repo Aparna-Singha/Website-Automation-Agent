@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { expect, test } from "@playwright/test";
@@ -101,5 +102,41 @@ test.describe("Website Automation Agent", () => {
           action.actionName === "fill_field" && action.status === "skipped",
       ),
     ).toBe(true);
+  });
+
+  test("continues intelligent detection when exact form selectors are unavailable", async () => {
+    const config = buildTestConfig(3_000);
+    const logFilePath = path.resolve(
+      config.projectRoot,
+      `logs/test-readiness-fallback-${config.runId}.log`,
+    );
+    const logger = new Logger(logFilePath, false);
+
+    const agent = new AutomationAgent(config, logger, new Planner());
+
+    try {
+      await agent.open_browser();
+      await agent.navigate_to_url(config.targetUrl);
+      await agent.wait_for_form_fields([
+        "#missing-title-selector",
+        "#missing-description-selector",
+      ]);
+
+      const primaryField = await agent.detectField(shadcnFormTargets.primary);
+      const descriptionField = await agent.detectField(
+        shadcnFormTargets.description,
+      );
+
+      await expect(primaryField.locator).toBeVisible();
+      await expect(descriptionField.locator).toBeVisible();
+    } finally {
+      await agent.close();
+    }
+
+    const logContent = readFileSync(logFilePath, "utf8");
+
+    expect(logContent).toContain("Exact selector readiness failed");
+    expect(logContent).toContain("Broad page readiness succeeded");
+    expect(logContent).toContain("Intelligent detection will continue");
   });
 });

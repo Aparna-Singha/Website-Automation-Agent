@@ -2,7 +2,7 @@
 
 ## What Problem This Project Solves
 
-This project automates a real website form task in a reliable and explainable way. Instead of depending on one fragile selector, it can reason through multiple strategies to find and interact with the correct fields on the shadcn React Hook Form page.
+This project automates a real website form task in a reliable and explainable way. Instead of depending on one fragile selector, it first tries strict selectors for speed, then falls back to broader page readiness and multiple detection strategies to find and interact with the correct fields on the shadcn React Hook Form page.
 
 ## Why It Is Called An Agent
 
@@ -31,7 +31,9 @@ These are implemented as reusable tool modules in `src/tools/`.
 
 ## How The Agent Finds Fields Intelligently
 
-The detector tries the strongest strategies first:
+Before intelligent field detection starts, the agent first tries strict readiness selectors for speed. If those are unavailable, it falls back to broader page readiness and still continues.
+
+The detector then tries the strongest field-location strategies first:
 
 1. accessible label
 2. accessible role
@@ -40,6 +42,8 @@ The detector tries the strongest strategies first:
 5. XPath
 6. nearby text / proximity scan
 7. coordinate fallback
+
+If the exact readiness selectors are unavailable, the agent does not fail early. It waits for `body`, checks broad page text such as `React Hook Form`, `Bug Report`, `Description`, or `Submit`, and then continues into intelligent detection.
 
 It also records confidence and a decision reason such as:
 
@@ -89,7 +93,7 @@ The task definition includes both as valid labels, and the detector tries them i
 
 ### What makes the detector intelligent?
 
-It does not rely on one selector. It ranks strategies, logs confidence, retries after scrolling, and can fall back to proximity-based and coordinate-based interaction.
+It does not rely on one selector. It uses strict selectors first for speed, but if they are unavailable it continues with semantic selectors, CSS, XPath, proximity scoring, scrolling retries, and coordinate-based fallback.
 
 ### What happens if typing fails?
 

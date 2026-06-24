@@ -71,7 +71,7 @@ The runtime flow is:
 1. open browser
 2. capture browser-opened screenshot
 3. navigate to the target URL
-4. wait for form readiness
+4. try exact form selectors first, then broad page readiness if needed
 5. capture page-loaded screenshot
 6. detect fields
 7. capture form-detected screenshot
@@ -173,7 +173,7 @@ The browser flow uses layered waits:
 
 - `page.goto(..., waitUntil: "domcontentloaded")`
 - `page.waitForLoadState("networkidle")`
-- wait for visible form selectors
+- try visible form selectors first, then fall back to broad page readiness without failing early
 - wait for visible candidate locators before using them
 - configurable timeouts through `.env`
 
@@ -231,7 +231,6 @@ Custom error types live in `src/utils/errors.ts`:
 - `TimeoutAutomationError`
 - `ElementNotFoundError`
 - `FieldInteractionError`
-- `FormReadinessError`
 - `SubmissionVerificationError`
 
 The agent logs failures, preserves structured context, creates a partial run result when possible, and still closes the browser cleanly.

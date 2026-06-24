@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-`Website-Automation-Agent` is a modular TypeScript + Playwright browser automation agent built for the shadcn React Hook Form assignment. Instead of relying on one hardcoded selector path, it plans the task, detects fields using multiple strategies, records every tool call, verifies the typed values, and produces a structured execution report at the end.
+`Website-Automation-Agent` is a modular TypeScript + Playwright browser automation agent built for the shadcn React Hook Form assignment. Instead of relying on one hardcoded selector path, it first tries strict selectors for speed, then falls back to broader page readiness and intelligent multi-strategy field detection. It also records every tool call, verifies the typed values, and produces a structured execution report at the end.
 
 ## Assignment Objective
 
@@ -21,6 +21,7 @@ The live target page currently uses `Bug Title` and `Description`, and the agent
 
 - Modular agent architecture with planner, agent, tools, detector, verifier, memory, and recorder layers
 - Playwright-based browser automation with reusable assignment tools
+- Fast exact-selector readiness with broad fallback-based page readiness
 - Semantic-first field detection with fallback strategies and confidence scoring
 - Progressive scroll-and-retry behavior until the fields are found
 - Agent memory/state tracking across the run
@@ -125,11 +126,12 @@ npm run start -- --submit
 1. Start the agent with `npm run dev`
 2. The agent opens Chromium and captures `01-browser-opened.png`
 3. It navigates to the assignment URL and captures `02-page-loaded.png`
-4. It detects the first field and description field, then captures `03-form-detected.png`
-5. It fills the fields with the configured values and captures `04-fields-filled.png`
-6. It verifies the final field values and captures `05-verification-success.png`
-7. If submit mode is enabled, it clicks `Submit`, verifies the resulting success text, and captures `06-submitted.png`
-8. It prints a final execution summary table and saves a run log
+4. It first tries exact readiness selectors, then falls back to broad page readiness if needed, and only then begins intelligent detection
+5. It detects the first field and description field, then captures `03-form-detected.png`
+6. It fills the fields with the configured values and captures `04-fields-filled.png`
+7. It verifies the final field values and captures `05-verification-success.png`
+8. If submit mode is enabled, it clicks `Submit`, verifies the resulting success text, and captures `06-submitted.png`
+9. It prints a final execution summary table and saves a run log
 
 ## Screenshots
 
@@ -177,6 +179,13 @@ The detector tries stronger strategies first and only falls back when needed:
    Scores visible inputs and textareas using labels, placeholders, ids, names, and container text
 7. Coordinate / bounding-box fallback
    Uses the field center as a last resort when direct selector interaction is unreliable
+
+Before the detector runs, the agent uses a resilient readiness step:
+
+1. Try exact form selectors such as `#form-rhf-demo-title` and `textarea[name="description"]`
+2. If those selectors are unavailable, log a warning instead of failing early
+3. Fall back to broader page readiness by waiting for `body` and for page text such as `React Hook Form`, `Bug Report`, `Description`, or `Submit`
+4. Continue into intelligent detection, where the actual pass/fail decision is made
 
 ### Detection Confidence
 
@@ -249,13 +258,12 @@ Custom errors cover:
 - timeout
 - element not found
 - field interaction failure
-- form readiness failure
 - submission verification failure
 
 Recovery behavior includes:
 
 - wait for DOM loaded and network idle
-- wait for visible form selectors
+- try visible form selectors first, then fall back to broad page readiness without failing early
 - progressive scrolling with retries
 - fallback from semantic selectors to CSS, XPath, nearby text, and coordinates
 - click recovery using field center coordinates
@@ -318,7 +326,7 @@ Website-Automation-Agent/
 
 - The assignment asks for a browser automation agent, and this project satisfies that with an agent that plans, detects, acts, verifies, and reports.
 - It is assignment-focused because it explicitly supports both `Name` and the real live field label `Bug Title`.
-- It is stronger than a basic script because every important action is recorded and the detector can adapt when the first selector path is unavailable.
+- It is stronger than a basic script because every important action is recorded and the detector can adapt even when the fast exact selector path is unavailable.
 - The project is easy to explain live because the flow is deterministic, screenshots are captured at meaningful checkpoints, and the console prints a clear final summary.
 
 ## Limitations And Future Improvements
